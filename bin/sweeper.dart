@@ -29,21 +29,22 @@ Future<void> main(List<String> arguments) async {
   }
 }
 
-List<String> _scanRoots(ArgResults results) => (results['scan'] as List<String>)
+List<String> _scanRoots(ArgResults results) => results
+    .multiOption('scan')
     .map((dir) => p.normalize(p.absolute(dir)))
     .toList();
 
-List<String> _keepPatterns(ArgResults results) =>
-    (results['keep'] as List<String>)
-        .expand((value) => value.split(','))
-        .map((value) => value.trim())
-        .where((value) => value.isNotEmpty)
-        .toList();
+List<String> _keepPatterns(ArgResults results) => results
+    .multiOption('keep')
+    .expand((value) => value.split(','))
+    .map((value) => value.trim())
+    .where((value) => value.isNotEmpty)
+    .toList();
 
 Reporter _reporter(ArgResults results) => Reporter(
   stdout,
   ansi: stdout.supportsAnsiEscapes,
-  quiet: results['quiet'] as bool,
+  quiet: results.flag('quiet'),
 );
 
 final class _SortCommand extends Command<int> {
@@ -117,7 +118,7 @@ final class _CheckCommand extends Command<int> {
           keepPatterns: _keepPatterns(results),
           scanRoots: _scanRoots(results),
         );
-    if (results['json'] as bool) {
+    if (results.flag('json')) {
       Reporter(stdout).checkJson(result);
     } else {
       _reporter(results).checkHuman(result);
@@ -167,7 +168,7 @@ final class _CleanCommand extends Command<int> {
   @override
   Future<int> run() async {
     final results = argResults!;
-    final dryRun = results['dry-run'] as bool;
+    final dryRun = results.flag('dry-run');
     final result = await SweepEngine(projectRoot: Directory.current.path).clean(
       keepPatterns: _keepPatterns(results),
       scanRoots: _scanRoots(results),
